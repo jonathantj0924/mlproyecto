@@ -8,4 +8,5 @@ xgboost
 uvicorn
 fastapi
 pydantic
+gunicorn
 -e .
