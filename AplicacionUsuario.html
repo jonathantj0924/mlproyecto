@@ -1,0 +1,278 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <!-- ================================================================= -->
+    <!-- MAPA RÁPIDO DE ESTE ARCHIVO (léelo primero)                        -->
+    <!-- ================================================================= -->
+    <!--
+        SECCIONES (de arriba hacia abajo):
+          1. CABECERA Y CONFIGURACIÓN ........ título y estilos (CSS)
+          2. CONTENEDOR PRINCIPAL ............ el marco de dos columnas
+             3. BARRA LATERAL (hermana de 4) .. formulario donde escribe el usuario
+             4. PANEL PRINCIPAL (hermana de 3)  tarjeta donde sale la predicción/respuesta
+          5. JAVASCRIPT ...................... el camioncito (envía JSON a FastAPI)
+
+        🔑 CABLES (los "id"): conectan lo que se VE con el JAVASCRIPT
+          id="form-estudiante" ................ se crea en 3   .. se escucha en 5.2
+          id="gender" ......................... se crea en 3.1 .. se lee en 5.1
+          id="race_ethnicity" ................. se crea en 3.2 .. se lee en 5.1
+          id="parental_level_of_education" .... se crea en 3.3 .. se lee en 5.1
+          id="lunch" .......................... se crea en 3.4 .. se lee en 5.1
+          id="test_preparation_course" ........ se crea en 3.5 .. se lee en 5.1
+          id="reading_score" .................. se crea en 3.6 .. se lee en 5.1
+          id="writing_score" .................. se crea en 3.7 .. se lee en 5.1
+          id="resultado-prediccion" ........... se crea en 4.1 .. se escribe en 5.1
+
+        🚚 ENDPOINT (la ventanilla de Python que visita el camioncito):
+          POST http://localhost:8000/predict
+              se llama en 5.1 -> recibe el JSON con las 7 variables de CustomData
+              y responde con el resultado calculado por tu modelo en Python.
+
+        ✅ REGLA DE ORO: Las llaves del objeto JSON en JS (sección 5.1) deben
+           llamarse EXACTAMENTE igual que los atributos de tu clase Pydantic
+           en FastAPI (gender, race_ethnicity, parental_level_of_education,
+           lunch, test_preparation_course, reading_score, writing_score).
+    -->
+
+    <!-- ================================================================= -->
+    <!-- 1. CABECERA Y CONFIGURACIÓN GENERAL DEL DOCUMENTO                  -->
+    <!-- ================================================================= -->
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Predicción de Rendimiento Estudiantil</title>
+
+    <!-- Estilos minimalistas de dos columnas -->
+    <style>
+        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
+        .dashboard-container { display: flex; gap: 20px; max-width: 1000px; margin: 0 auto; }
+
+        /* 1.1 Estilo de la barra lateral (Formulario de entrada) */
+        .sidebar { width: 320px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
+        .sidebar h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
+        .input-group { margin-bottom: 12px; }
+        .input-group label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; color: #555; }
+        .input-group select,
+        .input-group input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
+
+        /* Estilo del botón de envío */
+        .btn-enviar { width: 100%; padding: 10px; background-color: #007BFF; color: white; border: none; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
+        .btn-enviar:hover { background-color: #0056b3; }
+
+        /* 1.2 Estilo del área principal (Resultado) */
+        .main-content { flex-grow: 1; }
+        .main-content h1 { margin-top: 0; font-size: 22px; }
+        .kpi-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center; }
+        .kpi-card h3 { margin: 0 0 10px 0; color: #666; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
+        .kpi-card .valor { font-size: 36px; font-weight: bold; color: #007BFF; }
+        .kpi-card .subtexto { margin-top: 8px; font-size: 13px; color: #888; }
+    </style>
+    <!-- FIN DE LA SECCIÓN 1 -->
+</head>
+<body>
+
+    <!-- ================================================================= -->
+    <!-- 2. CONTENEDOR PRINCIPAL (DOS COLUMNAS)                            -->
+    <!--    Adentro viven dos hermanas: la sección 3 (izquierda)           -->
+    <!--    y la sección 4 (derecha).                                      -->
+    <!-- ================================================================= -->
+    <div class="dashboard-container">
+
+        <!-- ============================================================= -->
+        <!-- 3. SECCIÓN IZQUIERDA: FORMULARIO DE DATOS DEL ESTUDIANTE      -->
+        <!--    🔑 CABLE id="form-estudiante"                              -->
+        <!--    Cuando el usuario hace clic en el botón, se dispara 5.1    -->
+        <!-- ============================================================= -->
+        <aside class="sidebar">
+            <h2>Datos del Estudiante</h2>
+
+            <form id="form-estudiante">
+
+                <!-- 3.1 Variable: gender -->
+                <!--     🔑 CABLE id="gender" -->
+                <div class="input-group">
+                    <label for="gender">Género (gender):</label>
+                    <select id="gender" required>
+                        <option value="female">Female</option>
+                        <option value="male">Male</option>
+                    </select>
+                </div>
+                <!-- FIN 3.1 -->
+
+                <!-- 3.2 Variable: race_ethnicity -->
+                <!--     🔑 CABLE id="race_ethnicity" -->
+                <div class="input-group">
+                    <label for="race_ethnicity">Grupo Étnico (race_ethnicity):</label>
+                    <select id="race_ethnicity" required>
+                        <option value="group A">Group A</option>
+                        <option value="group B">Group B</option>
+                        <option value="group C">Group C</option>
+                        <option value="group D">Group D</option>
+                        <option value="group E">Group E</option>
+                    </select>
+                </div>
+                <!-- FIN 3.2 -->
+
+                <!-- 3.3 Variable: parental_level_of_education -->
+                <!--     🔑 CABLE id="parental_level_of_education" -->
+                <div class="input-group">
+                    <label for="parental_level_of_education">Educación de los Padres:</label>
+                    <select id="parental_level_of_education" required>
+                        <option value="some high school">Some high school</option>
+                        <option value="high school">High school</option>
+                        <option value="some college">Some college</option>
+                        <option value="associate's degree">Associate's degree</option>
+                        <option value="bachelor's degree">Bachelor's degree</option>
+                        <option value="master's degree">Master's degree</option>
+                    </select>
+                </div>
+                <!-- FIN 3.3 -->
+
+                <!-- 3.4 Variable: lunch -->
+                <!--     🔑 CABLE id="lunch" -->
+                <div class="input-group">
+                    <label for="lunch">Tipo de Almuerzo (lunch):</label>
+                    <select id="lunch" required>
+                        <option value="standard">Standard</option>
+                        <option value="free/reduced">Free/Reduced</option>
+                    </select>
+                </div>
+                <!-- FIN 3.4 -->
+
+                <!-- 3.5 Variable: test_preparation_course -->
+                <!--     🔑 CABLE id="test_preparation_course" -->
+                <div class="input-group">
+                    <label for="test_preparation_course">Curso de Preparación:</label>
+                    <select id="test_preparation_course" required>
+                        <option value="none">None</option>
+                        <option value="completed">Completed</option>
+                    </select>
+                </div>
+                <!-- FIN 3.5 -->
+
+                <!-- 3.6 Variable: reading_score (numérico) -->
+                <!--     🔑 CABLE id="reading_score" -->
+                <div class="input-group">
+                    <label for="reading_score">Puntaje Lectura (0 - 100):</label>
+                    <input type="number" id="reading_score" min="0" max="100" value="70" required>
+                </div>
+                <!-- FIN 3.6 -->
+
+                <!-- 3.7 Variable: writing_score (numérico) -->
+                <!--     🔑 CABLE id="writing_score" -->
+                <div class="input-group">
+                    <label for="writing_score">Puntaje Escritura (0 - 100):</label>
+                    <input type="number" id="writing_score" min="0" max="100" value="70" required>
+                </div>
+                <!-- FIN 3.7 -->
+
+                <button type="submit" class="btn-enviar">Calcular Predicción</button>
+            </form>
+        </aside>
+        <!-- FIN DE LA SECCIÓN 3 -->
+
+        <!-- ============================================================= -->
+        <!-- 4. SECCIÓN DERECHA: PANEL DE RESULTADOS                       -->
+        <!--    (hermana de la sección 3)                                  -->
+        <!-- ============================================================= -->
+        <main class="main-content">
+            <h1>Resultado del Modelo</h1>
+
+            <!-- 4.1 Tarjeta de Predicción                                 -->
+            <!--     🔑 CABLE id="resultado-prediccion"                    -->
+            <!--     La función 5.1 escribe aquí lo que devuelva FastAPI   -->
+            <div class="kpi-card">
+                <h3>Puntaje Estimado (Math Score)</h3>
+                <div id="resultado-prediccion" class="valor">-</div>
+                <div id="estado-api" class="subtexto">Completa los datos y presiona calcular</div>
+            </div>
+            <!-- FIN 4.1 -->
+        </main>
+        <!-- FIN DE LA SECCIÓN 4 -->
+
+    </div>
+    <!-- FIN DE LA SECCIÓN 2 -->
+
+    <!-- ================================================================= -->
+    <!-- 5. SECCIÓN DE JAVASCRIPT: EL PUENTE DE INTERCOMUNICACIÓN          -->
+    <!--    Todo lo que habla con FastAPI está SOLO aquí abajo.            -->
+    <!-- ================================================================= -->
+    <script>
+        // =============================================================
+        // 5.1 FUNCIÓN PRINCIPAL: ENVIAR DATOS A FASTAPI (MÉTODO POST)
+        //     Se ejecuta cuando el usuario envía el formulario (ver 5.2)
+        //     🚚 ENDPOINT: http://localhost:8000/predict
+        //
+        //     RECORRIDO COMPLETO:
+        //       (1) leer los 7 valores del formulario (.value)
+        //       (2) empaquetarlos en un objeto JSON idéntico a CustomData
+        //       (3) fetch POST: el camioncito lleva el paquete JSON a Python
+        //       (4) FastAPI valida con Pydantic y ejecuta tu modelo
+        //       (5) el camioncito vuelve con la respuesta JSON
+        //       (6) escribir el resultado en la tarjeta (innerText)
+        // =============================================================
+        async function enviarDatosEstudiante(evento) {
+            // Evita que la página se recargue al enviar el formulario
+            evento.preventDefault();
+
+            const cajaResultado = document.getElementById('resultado-prediccion'); // 🔑 cable 4.1
+            const cajaEstado = document.getElementById('estado-api');
+
+            cajaEstado.innerText = "Calculando en FastAPI...";
+
+            // (1) y (2) Leemos cada cable y armamos el paquete JSON.
+            // OJO: Usa Number() para que reading_score y writing_score viajen
+            // como números (int/float) y no como texto ("70").
+            const payload = {
+                gender: document.getElementById('gender').value,                                           // 🔑 cable 3.1
+                race_ethnicity: document.getElementById('race_ethnicity').value,                           // 🔑 cable 3.2
+                parental_level_of_education: document.getElementById('parental_level_of_education').value, // 🔑 cable 3.3
+                lunch: document.getElementById('lunch').value,                                             // 🔑 cable 3.4
+                test_preparation_course: document.getElementById('test_preparation_course').value,         // 🔑 cable 3.5
+                reading_score: Number(document.getElementById('reading_score').value),                     // 🔑 cable 3.6
+                writing_score: Number(document.getElementById('writing_score').value)                      // 🔑 cable 3.7
+            };
+
+            try {
+                // (3) El camioncito sale por POST llevando el JSON en el "body"
+                const respuesta = await fetch('http://localhost:8000/predict', {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json' // Le avisa a FastAPI que va un JSON
+                    },
+                    body: JSON.stringify(payload)          // Convierte el objeto JS a texto JSON
+                });
+
+                // Si FastAPI devuelve error (ej. 422 por tipos de datos), lo capturamos
+                if (!respuesta.ok) {
+                    throw new Error(`Error HTTP: ${respuesta.status}`);
+                }
+
+                // (5) El camioncito vuelve con el JSON de respuesta
+                const resultado = await respuesta.json();
+
+                // (6) Escribimos la respuesta en pantalla.
+                // ⚠️ AJUSTA ESTA LÍNEA según la llave que devuelva tu endpoint en Python
+                // Por ejemplo, si Python retorna {"prediccion": 74.5} -> usa resultado.prediccion
+                cajaResultado.innerText = resultado.prediccion;
+                cajaEstado.innerText = "Cálculo completado con éxito";
+
+            } catch (error) {
+                // Si ves este mensaje: FastAPI está apagado, falta CORS, o la ruta no es /predict
+                console.error("Error al conectar con FastAPI:", error);
+                cajaResultado.innerText = "Error";
+                cajaEstado.innerText = "No se pudo conectar con la API (revisa la consola F12)";
+            }
+        }
+        // FIN 5.1
+
+        // =============================================================
+        // 5.2 AUTOMATIZACIÓN Y EVENTOS DE ESCUCHA
+        //     Conecta el botón "submit" del formulario con la función 5.1
+        // =============================================================
+        document.getElementById('form-estudiante').addEventListener('submit', enviarDatosEstudiante);
+        // FIN 5.2
+    </script>
+    <!-- FIN DE LA SECCIÓN 5 -->
+
+</body>
+</html>

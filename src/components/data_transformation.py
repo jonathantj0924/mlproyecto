@@ -174,3 +174,15 @@ class DataTransformation:
 
         except Exception as e:
             raise CustomException(e, sys)
+
+
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+#Fabrica el archivo proecsadro pkl
+
