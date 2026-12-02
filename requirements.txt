@@ -3,7 +3,6 @@ numpy
 plotnine
 scikit-learn
 dill
-catboost
 xgboost
 uvicorn
 fastapi
