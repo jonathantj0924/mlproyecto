@@ -1,5 +1,6 @@
 <!DOCTYPE html>
 <html lang="es">
+
 <head>
     <!-- ================================================================= -->
     <!-- MAPA RÁPIDO DE ESTE ARCHIVO (léelo primero)                        -->
@@ -43,31 +44,118 @@
 
     <!-- Estilos minimalistas de dos columnas -->
     <style>
-        body { font-family: Arial, sans-serif; margin: 0; padding: 20px; background-color: #f4f6f9; color: #333; }
-        .dashboard-container { display: flex; gap: 20px; max-width: 1000px; margin: 0 auto; }
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            padding: 20px;
+            background-color: #f4f6f9;
+            color: #333;
+        }
+
+        .dashboard-container {
+            display: flex;
+            gap: 20px;
+            max-width: 1000px;
+            margin: 0 auto;
+        }
 
         /* 1.1 Estilo de la barra lateral (Formulario de entrada) */
-        .sidebar { width: 320px; background: white; padding: 20px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); }
-        .sidebar h2 { margin-top: 0; font-size: 18px; border-bottom: 1px solid #eee; padding-bottom: 10px; }
-        .input-group { margin-bottom: 12px; }
-        .input-group label { display: block; font-weight: bold; margin-bottom: 4px; font-size: 13px; color: #555; }
+        .sidebar {
+            width: 320px;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+        }
+
+        .sidebar h2 {
+            margin-top: 0;
+            font-size: 18px;
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+        }
+
+        .input-group {
+            margin-bottom: 12px;
+        }
+
+        .input-group label {
+            display: block;
+            font-weight: bold;
+            margin-bottom: 4px;
+            font-size: 13px;
+            color: #555;
+        }
+
         .input-group select,
-        .input-group input { width: 100%; padding: 8px; border-radius: 4px; border: 1px solid #ccc; box-sizing: border-box; font-size: 14px; }
+        .input-group input {
+            width: 100%;
+            padding: 8px;
+            border-radius: 4px;
+            border: 1px solid #ccc;
+            box-sizing: border-box;
+            font-size: 14px;
+        }
 
         /* Estilo del botón de envío */
-        .btn-enviar { width: 100%; padding: 10px; background-color: #007BFF; color: white; border: none; border-radius: 4px; font-size: 15px; font-weight: bold; cursor: pointer; margin-top: 10px; }
-        .btn-enviar:hover { background-color: #0056b3; }
+        .btn-enviar {
+            width: 100%;
+            padding: 10px;
+            background-color: #007BFF;
+            color: white;
+            border: none;
+            border-radius: 4px;
+            font-size: 15px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 10px;
+        }
+
+        .btn-enviar:hover {
+            background-color: #0056b3;
+        }
 
         /* 1.2 Estilo del área principal (Resultado) */
-        .main-content { flex-grow: 1; }
-        .main-content h1 { margin-top: 0; font-size: 22px; }
-        .kpi-card { background: white; padding: 30px; border-radius: 8px; box-shadow: 0 2px 4px rgba(0,0,0,0.08); text-align: center; }
-        .kpi-card h3 { margin: 0 0 10px 0; color: #666; font-size: 15px; text-transform: uppercase; letter-spacing: 0.5px; }
-        .kpi-card .valor { font-size: 36px; font-weight: bold; color: #007BFF; }
-        .kpi-card .subtexto { margin-top: 8px; font-size: 13px; color: #888; }
+        .main-content {
+            flex-grow: 1;
+        }
+
+        .main-content h1 {
+            margin-top: 0;
+            font-size: 22px;
+        }
+
+        .kpi-card {
+            background: white;
+            padding: 30px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.08);
+            text-align: center;
+        }
+
+        .kpi-card h3 {
+            margin: 0 0 10px 0;
+            color: #666;
+            font-size: 15px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+        }
+
+        .kpi-card .valor {
+            font-size: 36px;
+            font-weight: bold;
+            color: #007BFF;
+        }
+
+        .kpi-card .subtexto {
+            margin-top: 8px;
+            font-size: 13px;
+            color: #888;
+        }
     </style>
     <!-- FIN DE LA SECCIÓN 1 -->
 </head>
+
 <body>
 
     <!-- ================================================================= -->
@@ -234,7 +322,8 @@
 
             try {
                 // (3) El camioncito sale por POST llevando el JSON en el "body"
-                const respuesta = await fetch('http://localhost:8000/predict', {
+                // fetch('http://localhost:8000/predict', { //  se cambia para trabajr en la nube en el depliegue
+                const respuesta = await fetch('/predict', {
                     method: 'POST',
                     headers: {
                         'Content-Type': 'application/json' // Le avisa a FastAPI que va un JSON
@@ -275,4 +364,5 @@
     <!-- FIN DE LA SECCIÓN 5 -->
 
 </body>
+
 </html>

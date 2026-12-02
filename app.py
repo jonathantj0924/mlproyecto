@@ -4,6 +4,7 @@
 import uvicorn
 from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import FileResponse #para correrlo en la nube
 from pydantic import BaseModel, Field #Slvaguardas de segurida obliga a que sea los datos 
 
 
@@ -35,6 +36,12 @@ class StudentItem(BaseModel):
     test_preparation_course: str = Field(..., example="none")
     reading_score: float = Field(..., ge=0, le=100, example=72.0)
     writing_score: float = Field(..., ge=0, le=100, example=74.0)
+
+
+@app.get("/")
+def home():
+    """Ruta principal: Entrega la interfaz gráfica directamente al navegador."""
+    return FileResponse("AplicacionUsuario.html") # para cambair la interfaz de fst appi para qeu corra la app la demo 
 
 
 @app.get("/")
